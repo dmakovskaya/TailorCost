@@ -184,7 +184,6 @@ QWidget *MainWindow::buildClientTab()
     form->addRow("Срочность", m_urgencyCombo);
     qobject_cast<QVBoxLayout *>(serviceCard->layout())->addLayout(form);
 
-    // Sewing-specific measurements: only the relevant set is shown for the selected garment.
     m_sewingPanel = new QWidget;
     auto *sewLayout = new QVBoxLayout(m_sewingPanel); sewLayout->setContentsMargins(0,0,0,0); sewLayout->setSpacing(10);
     auto *measureCard = makeCard("Мерки клиента", sewLayout);
@@ -198,20 +197,16 @@ QWidget *MainWindow::buildClientTab()
         spin->setSuffix(" см");
         spin->setSpecialValueText("Введите мерку");
         spin->setKeyboardTracking(true);
-        // Оставляем видимые стрелки и явно разрешаем ввод с клавиатуры.
         spin->setButtonSymbols(QAbstractSpinBox::UpDownArrows);
         spin->setAlignment(Qt::AlignLeft);
         spin->setReadOnly(false);
         spin->setEnabled(true);
         spin->setFocusPolicy(Qt::StrongFocus);
-        // QAbstractSpinBox::lineEdit() защищённый метод, поэтому
-        // настраиваем ввод через публичные методы самого QDoubleSpinBox.
         m_measurementInputs[key] = spin; measureForm->addRow(key, spin);
         connect(spin, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this](double){ updateEstimate(); });
     }
     qobject_cast<QVBoxLayout *>(measureCard->layout())->addLayout(measureForm);
 
-    // Параметры ткани размещены прямо в карточке мерок и нужны только при своей ткани.
     m_fabricWidthSpin = new QDoubleSpinBox;
     m_fabricWidthSpin->setRange(60, 300);
     m_fabricWidthSpin->setValue(150);
@@ -261,7 +256,6 @@ QWidget *MainWindow::buildClientTab()
     for (const QString &item : extraServices) { auto *it = new QListWidgetItem(item, m_extraServicesList); it->setFlags(it->flags() | Qt::ItemIsUserCheckable); it->setCheckState(Qt::Unchecked); }
     qobject_cast<QVBoxLayout *>(extrasCard->layout())->addWidget(m_extraServicesList);
 
-    // Repair-specific controls, never shown in the sewing flow.
     m_repairPanel = new QWidget;
     auto *repairLayout = new QVBoxLayout(m_repairPanel); repairLayout->setContentsMargins(0,0,0,0);
     auto *repairCard = makeCard("Операции ремонта", repairLayout);
@@ -351,7 +345,6 @@ QWidget *MainWindow::buildMasterTab()
     m_masterStack = new QStackedWidget(page);
     layout->addWidget(m_masterStack, 1);
 
-    // Экран 1: только список клиентов и статусы.
     m_masterListPage = new QWidget;
     auto *listLayout = new QVBoxLayout(m_masterListPage);
     listLayout->setContentsMargins(0, 0, 0, 0);
@@ -369,7 +362,6 @@ QWidget *MainWindow::buildMasterTab()
     });
     m_masterStack->addWidget(m_masterListPage);
 
-    // Экран 2: полная заявка и все действия мастера в одном окне.
     m_masterDetailPage = new QWidget;
     auto *detailPageLayout = new QVBoxLayout(m_masterDetailPage);
     detailPageLayout->setContentsMargins(0, 0, 0, 0);
@@ -380,8 +372,6 @@ QWidget *MainWindow::buildMasterTab()
         if (m_masterStack && m_masterListPage) m_masterStack->setCurrentWidget(m_masterListPage);
     });
 
-    // Прокручиваемая область: на небольших окнах блок оценки не наезжает
-    // на сведения о клиенте, а остаётся ниже них.
     auto *detailScroll = new QScrollArea(m_masterDetailPage);
     detailScroll->setWidgetResizable(true);
     detailScroll->setFrameShape(QFrame::NoFrame);
@@ -504,8 +494,8 @@ void MainWindow::updateEstimate()
     }
 
     if (sewing) {
-        // Для ткани ателье используется базовая ширина 150 см.
-        // Для собственной ткани учитываются введённые ширина и доступная длина.
+        // Для ткани ателье используется базовая ширина 150 см
+        // Для собственной ткани учитываются введённые ширина и доступная длина
         const QString id = product->id();
         const auto value = [this](const QString &key) {
             return m_measurementInputs.count(key)
