@@ -13,6 +13,10 @@ add_executable(TailorCost
     src/main.cpp
     src/ui/MainWindow.h
     src/ui/MainWindow.cpp
+    src/ui/ClientTab.cpp
+    src/ui/MasterTab.cpp
+    src/ui/OrderIO.cpp
+    src/ui/MainWindowHelpers.h
     src/models/Product.h
     src/models/Product.cpp
     src/models/Material.h
