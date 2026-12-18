@@ -82,7 +82,13 @@ TailorCost_stage/
 │   ├── pricing/
 │   │   ├── PriceCalculator.h/.cpp
 │   │   └── FabricEstimator.h/.cpp
-│   └── ui/
+│   └── ui/ 
+│       ├── MainWindow.h
+│       ├── MainWindow.cpp
+│       ├── ClientTab.cpp
+│       ├── MasterTab.cpp
+│       ├── OrderIO.cpp
+│       └── MainWindowHelpers.h            
 └── tests/
     └── test_core.cpp
 ```
